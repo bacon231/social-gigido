@@ -1,8 +1,15 @@
 import { useState } from "react";
+import ReactionButton from "./ReactionButton";
+import Comments from "./Comments";
+import { REACTIONS } from "../data/reactions";
 
-function PostCard({ post, onLike, onEdit, onDelete }) {
+
+function PostCard({ post, onReact, onAddComment, onDeleteComment, onEdit, onDelete }) {
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState("");
+    const [showComments, setShowComments] = useState(false);
+    const used = REACTIONS.filter(r => post.reactions[r.type] > 0);
+    const total = used.reduce((sum, r) => sum + post.reactions[r.type], 0);
     console.log("Render PostCard:", post.id);
 
     function startEdit() {
@@ -29,14 +36,31 @@ function PostCard({ post, onLike, onEdit, onDelete }) {
             ) : (
                 <>
                     <p className="post-content">{post.content}</p>
+                    <div className="post-stats">
+                        <span>{used.map(r => r.emoji).join("")} {total}</span>
+                        <span>{post.comments.length} bình luận</span>
+                    </div>
                     <div className="post-actions">
-                        <span>{post.likes} lượt thích</span>
+                        <ReactionButton current={post.myReaction} onSelect={type => onReact(post.id, type)} />
+                        <button className="action" onClick={() => setShowComments(v => !v)} aria-expanded={showComments}>
+                            💬 Bình luận
+                        </button>
                         <div className="btn-group">
-                            <button onClick={() => onLike(post.id)}>{post.liked ? "♥ Bỏ thích" : "♡ Thích"}</button>
-                            <button className="secondary" onClick={startEdit}>Sửa</button>
-                            <button className="danger" onClick={() => window.confirm("Xóa bài viết này?") && onDelete(post.id)}>Xóa</button>
+                            {post.isMine && (
+                                <>
+                                    <button className="secondary" onClick={startEdit}>Sửa</button>
+                                    <button className="danger" onClick={() => window.confirm("Xóa bài viết này?") && onDelete(post.id)}>Xóa</button>
+                                </>
+                            )}
                         </div>
                     </div>
+                    {showComments && (
+                        <Comments
+                            comments={post.comments}
+                            onAdd={(author, text) => onAddComment(post.id, author, text)}
+                            onDelete={commentId => onDeleteComment(post.id, commentId)}
+                        />
+                    )}
                 </>
             )}
         </article>

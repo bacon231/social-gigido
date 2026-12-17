@@ -5,7 +5,7 @@ function Toolbar({ query, onQueryChange, sort, onSortChange }) {
             <select value={sort} onChange={e => onSortChange(e.target.value)}>
                 <option value="newest">Mới nhất</option>
                 <option value="oldest">Cũ nhất</option>
-                <option value="likes">Nhiều lượt thích</option>
+                <option value="likes">Nhiều cảm xúc nhất</option>
             </select>
         </div>
     );

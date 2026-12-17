@@ -154,3 +154,100 @@ button:disabled {
 .top-actions {
     margin: 0 0 12px;
 }
+
+.post-stats {
+    display: flex;
+    justify-content: space-between;
+    color: #64748b;
+    font-size: 13px;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.reaction-wrap {
+    position: relative;
+}
+
+.reaction-picker {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    z-index: 10;
+    display: flex;
+    gap: 2px;
+    padding: 5px 7px;
+    background: white;
+    border-radius: 999px;
+    box-shadow: 0 4px 16px #0002;
+}
+
+.reaction-picker button,
+.reaction-picker button:hover {
+    background: transparent;
+    padding: 4px 6px;
+    font-size: 26px;
+    border-radius: 50%;
+    transition: transform .15s;
+}
+
+.reaction-picker button:hover {
+    transform: scale(1.35) translateY(-3px);
+}
+
+button.action {
+    background: transparent;
+    color: #64748b;
+    font-weight: bold;
+}
+
+button.action:hover {
+    background: #f1f5f9;
+}
+
+button.action.active {
+    color: #2563eb;
+}
+
+.comments {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.comment {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.comment-body {
+    background: #f1f5f9;
+    border-radius: 14px;
+    padding: 8px 12px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.comment-body p {
+    margin: 4px 0 0;
+}
+
+button.link,
+button.link:hover {
+    background: none;
+    color: #dc2626;
+    padding: 4px;
+    font-size: 13px;
+}
+
+.comment-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.comment-form input {
+    flex: 1;
+    min-width: 130px;
+}
