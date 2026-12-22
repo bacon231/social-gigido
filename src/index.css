@@ -251,3 +251,99 @@ button.link:hover {
     flex: 1;
     min-width: 130px;
 }
+
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: white;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.who {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.auth-card {
+    display: grid;
+    gap: 12px;
+    max-width: 380px;
+    margin: 40px auto;
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #0001;
+}
+
+.auth-card h2 {
+    margin: 0;
+    text-align: center;
+}
+
+.auth-card input[type="text"],
+.auth-card input[type="password"],
+.auth-card input:not([type]) {
+    width: 100%;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #475569;
+    white-space: nowrap;
+}
+
+.error {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 14px;
+}
+
+.switch {
+    margin: 0;
+    text-align: center;
+    font-size: 14px;
+}
+
+button.link-blue,
+button.link-blue:hover {
+    background: none;
+    color: #2563eb;
+    padding: 0;
+    font-weight: bold;
+}
+
+.user-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+button.light {
+    background: #ffffff33;
+    padding: 6px 12px;
+}
+
+button.light:hover {
+    background: #ffffff55;
+}
+
+.post-actions {
+    margin-top: 4px;
+}
+
+.toolbar {
+    align-items: center;
+    flex-wrap: wrap;
+}

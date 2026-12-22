@@ -1,15 +1,16 @@
 import { useState } from "react";
 import ReactionButton from "./ReactionButton";
 import Comments from "./Comments";
-import { REACTIONS } from "../data/reactions";
+import Avatar from "./Avatar";
+import { REACTIONS, countReactions } from "../data/reactions";
 
-
-function PostCard({ post, onReact, onAddComment, onDeleteComment, onEdit, onDelete }) {
+function PostCard({ post, user, onReact, onEdit, onDelete, onAddComment, onDeleteComment }) {
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState("");
     const [showComments, setShowComments] = useState(false);
-    const used = REACTIONS.filter(r => post.reactions[r.type] > 0);
-    const total = used.reduce((sum, r) => sum + post.reactions[r.type], 0);
+    const counts = countReactions(post);
+    const used = REACTIONS.filter(r => counts[r.type] > 0);
+    const total = used.reduce((sum, r) => sum + counts[r.type], 0);
     console.log("Render PostCard:", post.id);
 
     function startEdit() {
@@ -24,7 +25,10 @@ function PostCard({ post, onReact, onAddComment, onDeleteComment, onEdit, onDele
 
     return (
         <article className="post-card">
-            <div className="post-meta"><strong>{post.author}</strong><span>{post.time}</span></div>
+            <div className="post-meta">
+                <span className="who"><Avatar name={post.author} /><strong>{post.author}</strong></span>
+                <span>{post.time}{post.edited && " · đã chỉnh sửa"}</span>
+            </div>
             {editing ? (
                 <>
                     <textarea value={draft} onChange={e => setDraft(e.target.value)} maxLength={280} rows={3} autoFocus />
@@ -41,25 +45,18 @@ function PostCard({ post, onReact, onAddComment, onDeleteComment, onEdit, onDele
                         <span>{post.comments.length} bình luận</span>
                     </div>
                     <div className="post-actions">
-                        <ReactionButton current={post.myReaction} onSelect={type => onReact(post.id, type)} />
-                        <button className="action" onClick={() => setShowComments(v => !v)} aria-expanded={showComments}>
-                            💬 Bình luận
-                        </button>
-                        <div className="btn-group">
-                            {post.isMine && (
-                                <>
-                                    <button className="secondary" onClick={startEdit}>Sửa</button>
-                                    <button className="danger" onClick={() => window.confirm("Xóa bài viết này?") && onDelete(post.id)}>Xóa</button>
-                                </>
-                            )}
-                        </div>
+                        <ReactionButton current={post.userReactions[user.username]} onSelect={type => onReact(post.id, type)} />
+                        <button className="action" onClick={() => setShowComments(v => !v)} aria-expanded={showComments}>💬 Bình luận</button>
+                        {post.isMine && (
+                            <div className="btn-group">
+                                <button className="secondary" onClick={startEdit}>Sửa</button>
+                                <button className="danger" onClick={() => window.confirm("Xóa bài viết này?") && onDelete(post.id)}>Xóa</button>
+                            </div>
+                        )}
                     </div>
                     {showComments && (
-                        <Comments
-                            comments={post.comments}
-                            onAdd={(author, text) => onAddComment(post.id, author, text)}
-                            onDelete={commentId => onDeleteComment(post.id, commentId)}
-                        />
+                        <Comments comments={post.comments} user={user} isPostOwner={post.isMine}
+                            onAdd={text => onAddComment(post.id, text)} onDelete={cid => onDeleteComment(post.id, cid)} />
                     )}
                 </>
             )}

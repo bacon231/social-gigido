@@ -4,34 +4,34 @@ import NewsFeed from "./components/NewsFeed";
 import Footer from "./components/Footer";
 import PostForm from "./components/PostForm";
 import Toolbar from "./components/ToolBar";
+import AuthForm from "./components/AuthForm";
 import { initialPosts } from "./data/posts";
+import { totalReactions } from "./data/reactions";
+import { getSessionUser, logout } from "./utils/auth";
 
 const STORAGE_KEY = "letters-social-posts";
-
 const isSample = id => initialPosts.some(p => p.id === id);
 
-// Chuyển dữ liệu cũ (likes, liked) sang dạng nhiều cảm xúc
-function normalize({ likes = 0, liked = false, ...post }) {
+// Đưa dữ liệu cũ (likes/liked/myReaction) về dạng: reactions (có sẵn) + userReactions (theo người dùng)
+function normalize({ likes = 0, liked, myReaction, ...post }) {
   return {
     ...post,
     comments: post.comments ?? [],
     reactions: post.reactions ?? { like: likes },
-    myReaction: post.reactions ? post.myReaction ?? null : (liked ? "like" : null)
+    userReactions: post.userReactions ?? {}
   };
 }
-
-const total = post => Object.values(post.reactions).reduce((sum, n) => sum + n, 0);
 
 function loadPosts() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!Array.isArray(saved)) return initialPosts.map(normalize);
-    // Bài mẫu luôn giữ nội dung gốc, chỉ lấy lại lượt thích đã lưu
+    // Bài mẫu luôn giữ nội dung gốc, chỉ lấy lại cảm xúc và bình luận đã lưu
     const samples = initialPosts.map(sample => {
       const old = saved.find(p => p.id === sample.id);
       if (!old) return normalize(sample);
-      const { reactions, myReaction, comments } = normalize(old);
-      return { ...normalize(sample), reactions, myReaction, comments };
+      const { reactions, userReactions, comments } = normalize(old);
+      return { ...normalize(sample), reactions, userReactions, comments };
     });
     return [...samples, ...saved.filter(p => !isSample(p.id)).map(normalize)];
   } catch {
@@ -40,50 +40,58 @@ function loadPosts() {
 }
 
 function App() {
+  const [user, setUser] = useState(getSessionUser);
   const [posts, setPosts] = useState(loadPosts);
   const [showFeed, setShowFeed] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("newest");
+  const [mineOnly, setMineOnly] = useState(false);
   console.log("Render App");
 
-  function handleAdd(author, content) {
+  const update = (id, fn) => setPosts(prev => prev.map(p => p.id === id ? fn(p) : p));
+
+  function handleLogout() {
+    logout();
+    setUser(null);
+    setShowForm(false);
+    setMineOnly(false);
+  }
+
+  function handleAdd(content) {
     const now = new Date();
     const time = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
-    const id = now.getTime();
-    setPosts(prev => [...prev, { id, author, content, time, reactions: {}, myReaction: null, comments: [] }]);
+    setPosts(prev => [...prev, {
+      id: now.getTime(), author: user.displayName, authorId: user.username,
+      content, time, reactions: {}, userReactions: {}, comments: []
+    }]);
     setQuery("");
+    setMineOnly(false);
     setShowForm(false);
     setShowFeed(true);
   }
 
   function handleReact(id, type) {
-    setPosts(prev => prev.map(post => {
-      if (post.id !== id) return post;
-      const reactions = { ...post.reactions };
-      const old = post.myReaction;
-      if (old) reactions[old] = Math.max(0, (reactions[old] || 0) - 1);
-      if (old !== type) reactions[type] = (reactions[type] || 0) + 1;
-      return { ...post, reactions, myReaction: old === type ? null : type };
-    }));
+    update(id, post => {
+      const userReactions = { ...post.userReactions };
+      if (userReactions[user.username] === type) delete userReactions[user.username];
+      else userReactions[user.username] = type;
+      return { ...post, userReactions };
+    });
   }
 
-  function handleAddComment(id, author, text) {
-    const comment = { id: Date.now(), author, text };
-    setPosts(prev => prev.map(post =>
-      post.id === id ? { ...post, comments: [...post.comments, comment] } : post
-    ));
+  function handleAddComment(id, text) {
+    const comment = { id: Date.now(), author: user.displayName, authorId: user.username, text };
+    update(id, post => ({ ...post, comments: [...post.comments, comment] }));
   }
 
   function handleDeleteComment(id, commentId) {
-    setPosts(prev => prev.map(post =>
-      post.id === id ? { ...post, comments: post.comments.filter(c => c.id !== commentId) } : post
-    ));
+    update(id, post => ({ ...post, comments: post.comments.filter(c => c.id !== commentId) }));
   }
 
   function handleEdit(id, content) {
     if (isSample(id)) return;
-    setPosts(prev => prev.map(post => post.id === id ? { ...post, content } : post));
+    update(id, post => ({ ...post, content, edited: true }));
   }
 
   function handleDelete(id) {
@@ -103,20 +111,32 @@ function App() {
     }
   }, [posts]);
 
-  // Dữ liệu dẫn xuất: tính từ State, không cần thêm State hay Effect
+  if (!user) {
+    return (
+      <>
+        <Header />
+        <main className="page"><AuthForm onAuth={setUser} /></main>
+        <Footer />
+      </>
+    );
+  }
+
+  // Bài của tôi: đúng authorId; bài cũ chưa có authorId thì coi là của người dùng nếu không phải bài mẫu
+  const isMine = p => p.authorId ? p.authorId === user.username : !isSample(p.id);
   const q = query.trim().toLocaleLowerCase("vi");
-  const visiblePosts = posts.filter(p =>
-    `${p.author} ${p.content}`.toLocaleLowerCase("vi").includes(q)
-  );
+  const visiblePosts = posts
+    .filter(p => `${p.author} ${p.content}`.toLocaleLowerCase("vi").includes(q))
+    .filter(p => !mineOnly || isMine(p))
+    .map(p => ({ ...p, isMine: isMine(p) }));
   if (sort === "newest") visiblePosts.reverse();
-  if (sort === "likes") visiblePosts.sort((a, b) => total(b) - total(a));
+  if (sort === "likes") visiblePosts.sort((a, b) => totalReactions(b) - totalReactions(a));
 
   return (
     <>
-      <Header />
+      <Header user={user} onLogout={handleLogout} />
       <main className="page">
         {showForm ? (
-          <PostForm onAdd={handleAdd} onCancel={() => setShowForm(false)} />
+          <PostForm user={user} onAdd={handleAdd} onCancel={() => setShowForm(false)} />
         ) : (
           <div className="btn-group top-actions">
             <button onClick={() => setShowForm(true)}>+ Đăng bài</button>
@@ -127,8 +147,9 @@ function App() {
         </button>
         {showFeed && (
           <>
-            <Toolbar query={query} onQueryChange={setQuery} sort={sort} onSortChange={setSort} />
-            <NewsFeed posts={visiblePosts.map(p => ({ ...p, isMine: !isSample(p.id) }))} onReact={handleReact} onAddComment={handleAddComment} onDeleteComment={handleDeleteComment} onEdit={handleEdit} onDelete={handleDelete} />
+            <Toolbar query={query} onQueryChange={setQuery} sort={sort} onSortChange={setSort} mineOnly={mineOnly} onMineChange={setMineOnly} />
+            <NewsFeed posts={visiblePosts} user={user} onReact={handleReact} onEdit={handleEdit} onDelete={handleDelete}
+              onAddComment={handleAddComment} onDeleteComment={handleDeleteComment} />
           </>
         )}
       </main>

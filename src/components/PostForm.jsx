@@ -1,21 +1,23 @@
 import { useState } from "react";
+import Avatar from "./Avatar";
 
-function PostForm({ onAdd, onCancel }) {
-  const [author, setAuthor] = useState("");
+function PostForm({ user, onAdd, onCancel }) {
   const [content, setContent] = useState("");
-  const valid = author.trim() && content.trim();
+  const valid = content.trim();
 
   function handleSubmit(e) {
     e.preventDefault();
     if (!valid) return;
-    onAdd(author.trim(), content.trim());
+    onAdd(content.trim());
     setContent("");
   }
 
   return (
     <form className="post-form" onSubmit={handleSubmit}>
-      <input value={author} onChange={e => setAuthor(e.target.value)} placeholder="Tên của bạn" autoFocus />
-      <textarea value={content} onChange={e => setContent(e.target.value)} placeholder="Bạn đang nghĩ gì?" maxLength={280} rows={3} />
+      <div className="post-meta"><span className="who"><Avatar name={user.displayName} /><strong>{user.displayName}</strong></span></div>
+      <textarea value={content} onChange={e => setContent(e.target.value)}
+        onKeyDown={e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) handleSubmit(e); }}
+        placeholder={`${user.displayName} ơi, bạn đang nghĩ gì? (Ctrl + Enter để đăng)`} maxLength={280} rows={3} autoFocus />
       <div className="post-actions">
         <span>{content.length}/280</span>
         <div className="btn-group">

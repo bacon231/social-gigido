@@ -22,9 +22,7 @@ function ReactionButton({ current, onSelect }) {
             {open && (
                 <div className="reaction-picker">
                     {REACTIONS.map(({ type, emoji, label }) => (
-                        <button key={type} type="button" title={label} aria-label={label} onClick={() => choose(type)}>
-                            {emoji}
-                        </button>
+                        <button key={type} type="button" title={label} aria-label={label} onClick={() => choose(type)}>{emoji}</button>
                     ))}
                 </div>
             )}
