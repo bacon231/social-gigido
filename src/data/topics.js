@@ -1,0 +1,1 @@
+export const TOPICS = ["Học tập", "Công nghệ", "Đời sống", "Khác"];

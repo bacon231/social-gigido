@@ -347,3 +347,57 @@ button.light:hover {
     align-items: center;
     flex-wrap: wrap;
 }
+
+.topic {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #2563eb;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    margin-top: 18px;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 2px 8px #0001;
+}
+
+.status.error-box {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.status button {
+    margin-left: auto;
+}
+
+.spinner {
+    width: 18px;
+    height: 18px;
+    border: 3px solid #cbd5e1;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.post-content+button.link-blue {
+    margin-bottom: 8px;
+    display: block;
+}
+
+.post-form .post-meta select {
+    max-width: 50%;
+}

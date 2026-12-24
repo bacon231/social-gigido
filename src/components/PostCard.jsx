@@ -4,10 +4,15 @@ import Comments from "./Comments";
 import Avatar from "./Avatar";
 import { REACTIONS, countReactions } from "../data/reactions";
 
+const LIMIT = 140;
+
 function PostCard({ post, user, onReact, onEdit, onDelete, onAddComment, onDeleteComment }) {
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState("");
     const [showComments, setShowComments] = useState(false);
+    const [expanded, setExpanded] = useState(false);
+    const long = post.content.length > LIMIT;
+    const text = expanded || !long ? post.content : post.content.slice(0, LIMIT).trimEnd() + "…";
     const counts = countReactions(post);
     const used = REACTIONS.filter(r => counts[r.type] > 0);
     const total = used.reduce((sum, r) => sum + counts[r.type], 0);
@@ -39,7 +44,9 @@ function PostCard({ post, user, onReact, onEdit, onDelete, onAddComment, onDelet
                 </>
             ) : (
                 <>
-                    <p className="post-content">{post.content}</p>
+                    {post.topic && <p className="topic">{post.fromApi ? "🌐" : "🏷️"} {post.topic}</p>}
+                    <p className="post-content">{text}</p>
+                    {long && <button type="button" className="link-blue" onClick={() => setExpanded(v => !v)}>{expanded ? "Thu gọn" : "Xem thêm"}</button>}
                     <div className="post-stats">
                         <span>{used.map(r => r.emoji).join("")} {total}</span>
                         <span>{post.comments.length} bình luận</span>
