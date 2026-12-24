@@ -3,7 +3,7 @@ import Header from "./components/Header";
 import NewsFeed from "./components/NewsFeed";
 import Footer from "./components/Footer";
 import PostForm from "./components/PostForm";
-import Toolbar from "./components/Toolbar";
+import Toolbar from "./components/ToolBar";
 import AuthForm from "./components/AuthForm";
 import { totalReactions } from "./data/reactions";
 import { getSessionUser, logout } from "./utils/auth";
